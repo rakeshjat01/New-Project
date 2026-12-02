@@ -7,7 +7,6 @@ datasource db {
   provider = "postgresql"
 }
 
-  
 model Admin {
   id        Int      @id @default(autoincrement())
   email     String   @unique
@@ -20,11 +19,228 @@ model Admin {
 }
 
 model User {
+  id             Int            @id @default(autoincrement())
+  email          String         @unique
+  password       String
+  name           String?
+  avatarUrl      String?
+  avatarPublicId String?
+  isActive       Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  supports       Support[]
+  subscriptions  Subscription[]
+}
+
+enum SupportStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum SupportPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum SenderType {
+  USER
+  SUPPORT
+}
+
+model Support {
+  id        Int             @id @default(autoincrement())
+  userId    Int
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject   String
+  status    SupportStatus   @default(OPEN)
+  priority  SupportPriority @default(MEDIUM)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  messages SupportMessage[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model SupportMessage {
+  id            Int        @id @default(autoincrement())
+  supportId     Int
+  support       Support    @relation(fields: [supportId], references: [id], onDelete: Cascade)
+  senderId      Int?
+  senderType    SenderType @default(USER)
+  message       String
+  attachmentUrl String?
+  attachmentId  String?
+  createdAt     DateTime   @default(now())
+
+  @@index([supportId])
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  CONVERTED
+  CLOSED
+}
+
+model Lead {
+  id        Int        @id @default(autoincrement())
+  name      String
+  email     String
+  phone     String?
+  company   String?
+  source    String? // e.g., "contact_form", "landing_page", "consultation"
+  message   String?
+  status    LeadStatus @default(NEW)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([email])
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum BlogStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model Blog {
+  id          Int        @id @default(autoincrement())
+  title       String
+  slug        String     @unique
+  excerpt     String?
+  content     String
+  coverImage  String?
+  status      BlogStatus @default(DRAFT)
+  publishedAt DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model OtpVerification {
   id        Int      @id @default(autoincrement())
-  email     String   @unique
-  password  String
+  email     String
+  purpose   String   @default("REGISTER")
+  otpHash   String
   name      String?
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@unique([email, purpose])
+}
+
+model Founder {
+  id             Int      @id @default(autoincrement())
+  name           String
+  role           String?
+  vision         String?
+  bio            String?
+  avatarUrl      String?
+  avatarPublicId String?
+  sortOrder      Int      @default(0)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Faq {
+  id        Int      @id @default(autoincrement())
+  question  String
+  answer    String
+  category  String?
+  sortOrder Int      @default(0)
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Setting {
+  id            Int      @id @default(1)
+  contactNumber String?
+  email         String?
+  facebookUrl   String?
+  instagramUrl  String?
+  youtubeUrl    String?
+  address       String?
+  whatsappUrl   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("settings")
+}
+
+model Banner {
+  id        Int      @id @default(autoincrement())
+  title     String
+  subtitle  String?
+  badgeText String?
+  ctaText   String?
+  ctaLink   String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("banners")
+}
+
+enum BillingCycle {
+  MONTHLY
+  QUARTERLY
+  YEARLY
+  LIFETIME
+}
+
+enum SubscriptionStatus {
+  PENDING
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+model Plan {
+  id           Int          @id @default(autoincrement())
+  name         String
+  slug         String       @unique
+  description  String?
+  price        Float        @default(0)
+  currency     String       @default("INR")
+  billingCycle BillingCycle @default(MONTHLY)
+  durationDays Int          @default(30)
+  features     Json?
+  isPopular    Boolean      @default(false)
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  subscriptions Subscription[]
+
+  @@map("plans")
+}
+
+model Subscription {
+  id          Int                @id @default(autoincrement())
+  userId      Int
+  planId      Int
+  status      SubscriptionStatus @default(ACTIVE)
+  startsAt    DateTime           @default(now())
+  endsAt      DateTime
+  cancelledAt DateTime?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan Plan @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([planId])
+  @@index([status, endsAt])
+  @@map("subscriptions")
 }

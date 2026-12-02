@@ -14,10 +14,17 @@ export const userRepository = {
         id: true,
         email: true,
         name: true,
+        avatarUrl: true,
         isActive: true,
         createdAt: true,
         updatedAt: true,
       },
+    });
+  },
+
+  async findInternalById(id) {
+    return prisma.user.findUnique({
+      where: { id },
     });
   },
 
@@ -28,6 +35,7 @@ export const userRepository = {
         id: true,
         email: true,
         name: true,
+        avatarUrl: true,
         isActive: true,
         createdAt: true,
       },
@@ -42,6 +50,7 @@ export const userRepository = {
         id: true,
         email: true,
         name: true,
+        avatarUrl: true,
         isActive: true,
         createdAt: true,
         updatedAt: true,
