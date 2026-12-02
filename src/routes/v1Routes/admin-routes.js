@@ -7,7 +7,9 @@ import {
   settingController,
   bannerController,
   planController,
-  subscriptionController
+  subscriptionController,
+  galleryController,
+  categoryController
 } from "../../controllers/index.js";
 import {
   verifyJwt,
@@ -111,6 +113,71 @@ router.post(
   verifyJwt,
   isAdmin,
   subscriptionController.createAdminSubscription
+);
+
+router.get(
+  "/gallery",
+  verifyJwt,
+  isAdmin,
+  galleryController.getAdminGalleryItems
+);
+router.get(
+  "/gallery/:id",
+  verifyJwt,
+  isAdmin,
+  galleryController.getAdminGalleryItemById
+);
+ router.post(
+  "/gallery",
+  verifyJwt,
+  isAdmin,
+  uploadSingleImage,
+  galleryController.createGalleryItem
+);
+router.patch(
+  "/gallery/:id",
+  verifyJwt,
+  isAdmin,
+  uploadSingleImage,
+  galleryController.updateGalleryItem
+);
+router.delete(
+  "/gallery/:id",
+  verifyJwt,
+  isAdmin,
+  galleryController.deleteGalleryItem
+);
+
+
+router.get(
+  "/categories",
+  verifyJwt,
+  isAdmin,
+  categoryController.getAdminCategories
+);
+router.get(
+  "/categories/:id",
+  verifyJwt,
+  isAdmin,
+  categoryController.getAdminCategoryById
+);
+router.post(
+  "/categories",
+  verifyJwt,
+  isAdmin,
+  categoryController.createCategory
+);
+router.patch(
+  "/categories/:id",
+  verifyJwt,
+  isAdmin,
+  categoryController.updateCategory
+);
+router.delete(
+  "/categories/:id",
+  verifyJwt,
+  isAdmin,
+  categoryController.deleteCategory
 );
 
 export default router;

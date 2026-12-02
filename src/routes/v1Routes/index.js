@@ -9,6 +9,8 @@ import settingRoutes from "./setting-routes.js";
 import bannerRoutes from "./banner-routes.js";
 import planRoutes from "./plan-routes.js";
 import subscriptionRoutes from "./subscription-routes.js";
+import galleryRoutes from "./gallery-routes.js";
+import categoryRoutes from "./category-routes.js";
 
 const router = Router();
 
@@ -22,5 +24,7 @@ router.use("/settings", settingRoutes);
 router.use("/banners", bannerRoutes);
 router.use("/plans", planRoutes);
 router.use("/subscriptions", subscriptionRoutes);
+router.use("/gallery", galleryRoutes);
+router.use("/categories", categoryRoutes);
 
 export default router;

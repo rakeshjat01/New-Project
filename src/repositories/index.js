@@ -9,7 +9,8 @@ import { settingRepository } from "./setting-repository.js";
 import { bannerRepository } from "./banner-repository.js";
 import { planRepository } from "./plan-repository.js";
 import { subscriptionRepository } from "./subscription-repository.js";
-
+import { galleryRepository } from "./gallery-repository.js";
+import { categoryRepository } from "./category-repository.js";
 
 export {
   AdminRepository,
@@ -23,4 +24,6 @@ export {
   bannerRepository,
   planRepository,
   subscriptionRepository,
+  galleryRepository,
+  categoryRepository
 };

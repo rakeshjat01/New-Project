@@ -1,14 +1,29 @@
 import { prisma } from "../config/prisma.js";
 
+const faqInclude = {
+  category: {
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      type: true,
+      isActive: true,
+    },
+  },
+};
+
 export async function createFaq(data) {
-  return prisma.faq.create({ data });
+  return prisma.faq.create({
+    data,
+    include: faqInclude,
+  });
 }
 
 export async function findAllFaqs({
   page = 1,
   limit = 20,
   search = "",
-  category = "",
+  categoryId = null,
   onlyActive = false,
 } = {}) {
   const safePage = Math.max(1, Number(page) || 1);
@@ -21,11 +36,11 @@ export async function findAllFaqs({
     where.isActive = true;
   }
 
-  if (category && String(category).trim()) {
-    where.category = {
-      equals: String(category).trim(),
-      mode: "insensitive",
-    };
+  if (categoryId !== null && categoryId !== undefined && categoryId !== "") {
+    const parsedCatId = Number(categoryId);
+    if (Number.isInteger(parsedCatId) && parsedCatId > 0) {
+      where.categoryId = parsedCatId;
+    }
   }
 
   if (search && String(search).trim()) {
@@ -33,7 +48,13 @@ export async function findAllFaqs({
     where.OR = [
       { question: { contains: q, mode: "insensitive" } },
       { answer: { contains: q, mode: "insensitive" } },
-      { category: { contains: q, mode: "insensitive" } },
+      {
+        category: {
+          is: {
+            name: { contains: q, mode: "insensitive" },
+          },
+        },
+      },
     ];
   }
 
@@ -43,6 +64,7 @@ export async function findAllFaqs({
       skip,
       take: safeLimit,
       orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+      include: faqInclude,
     }),
     prisma.faq.count({ where }),
   ]);
@@ -69,13 +91,17 @@ export async function findFaqById(id, { onlyActive = false } = {}) {
     where.isActive = true;
   }
 
-  return prisma.faq.findFirst({ where });
+  return prisma.faq.findFirst({
+    where,
+    include: faqInclude,
+  });
 }
 
 export async function updateFaqById(id, data) {
   return prisma.faq.update({
     where: { id: Number(id) },
     data,
+    include: faqInclude,
   });
 }
 

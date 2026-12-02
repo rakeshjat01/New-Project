@@ -1,9 +1,10 @@
+import { prisma } from "../config/prisma.js";
 import { faqRepository } from "../repositories/index.js";
 
-function parseFaqId(id) {
+function parseId(id, label = "faq id") {
   const numericId = Number(id);
   if (!Number.isInteger(numericId) || numericId <= 0) {
-    const err = new Error("Invalid FAQ id");
+    const err = new Error(`Invalid ${label}`);
     err.statusCode = 400;
     throw err;
   }
@@ -19,28 +20,74 @@ function parseBooleanFlag(val, fallback) {
   return fallback;
 }
 
-export async function createFaq(payload = {}) {
-  const cleanQuestion = payload.question ? String(payload.question).trim() : "";
-  const cleanAnswer = payload.answer ? String(payload.answer).trim() : "";
+async function resolveCategoryId(rawCategoryId, { allowNull = true } = {}) {
+  if (
+    rawCategoryId === undefined ||
+    rawCategoryId === null ||
+    String(rawCategoryId).trim() === "" ||
+    String(rawCategoryId).trim().toLowerCase() === "null"
+  ) {
+    if (allowNull) return null;
+    const err = new Error("categoryId is required");
+    err.statusCode = 400;
+    throw err;
+  }
 
-  if (!cleanQuestion || !cleanAnswer) {
-    const err = new Error("Question and answer are required");
+  const catId = Number(rawCategoryId);
+  if (!Number.isInteger(catId) || catId <= 0) {
+    const err = new Error("Invalid categoryId");
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const category = await prisma.category.findUnique({
+    where: { id: catId },
+  });
+
+  if (!category) {
+    const err = new Error("Category not found for given categoryId");
+    err.statusCode = 404;
+    throw err;
+  }
+
+  return catId;
+}
+
+export async function createFaq(payload = {}) {
+  const question = payload.question ? String(payload.question).trim() : "";
+  const answer = payload.answer ? String(payload.answer).trim() : "";
+
+  if (!question) {
+    const err = new Error("Question is required");
+    err.statusCode = 400;
+    throw err;
+  }
+
+  if (!answer) {
+    const err = new Error("Answer is required");
     err.statusCode = 400;
     throw err;
   }
 
   const sortOrder =
     payload.sortOrder !== undefined && payload.sortOrder !== ""
-      ? Number(payload.sortOrder) || 0
+      ? Number(payload.sortOrder)
       : 0;
 
+  if (!Number.isInteger(sortOrder)) {
+    const err = new Error("sortOrder must be an integer");
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const categoryId = await resolveCategoryId(payload.categoryId, {
+    allowNull: true,
+  });
+
   return faqRepository.createFaq({
-    question: cleanQuestion,
-    answer: cleanAnswer,
-    category:
-      payload.category !== undefined
-        ? String(payload.category).trim() || null
-        : null,
+    question,
+    answer,
+    categoryId,
     sortOrder,
     isActive: parseBooleanFlag(payload.isActive, true),
   });
@@ -51,13 +98,13 @@ export async function getAdminFaqs(query = {}) {
     page: query.page,
     limit: query.limit,
     search: query.search,
-    category: query.category,
+    categoryId: query.categoryId,
     onlyActive: false,
   });
 }
 
 export async function getAdminFaqById(id) {
-  const faqId = parseFaqId(id);
+  const faqId = parseId(id);
   const faq = await faqRepository.findFaqById(faqId, { onlyActive: false });
   if (!faq) {
     const err = new Error("FAQ not found");
@@ -68,8 +115,7 @@ export async function getAdminFaqById(id) {
 }
 
 export async function updateFaq(id, payload = {}) {
-  const faqId = parseFaqId(id);
-
+  const faqId = parseId(id);
   const existing = await faqRepository.findFaqById(faqId, { onlyActive: false });
   if (!existing) {
     const err = new Error("FAQ not found");
@@ -80,31 +126,39 @@ export async function updateFaq(id, payload = {}) {
   const updateData = {};
 
   if (payload.question !== undefined) {
-    const cleanQuestion = String(payload.question).trim();
-    if (!cleanQuestion) {
+    const cleanQ = String(payload.question).trim();
+    if (!cleanQ) {
       const err = new Error("Question cannot be empty");
       err.statusCode = 400;
       throw err;
     }
-    updateData.question = cleanQuestion;
+    updateData.question = cleanQ;
   }
 
   if (payload.answer !== undefined) {
-    const cleanAnswer = String(payload.answer).trim();
-    if (!cleanAnswer) {
+    const cleanA = String(payload.answer).trim();
+    if (!cleanA) {
       const err = new Error("Answer cannot be empty");
       err.statusCode = 400;
       throw err;
     }
-    updateData.answer = cleanAnswer;
+    updateData.answer = cleanA;
   }
 
-  if (payload.category !== undefined) {
-    updateData.category = String(payload.category).trim() || null;
+  if (payload.categoryId !== undefined) {
+    updateData.categoryId = await resolveCategoryId(payload.categoryId, {
+      allowNull: true,
+    });
   }
 
   if (payload.sortOrder !== undefined && payload.sortOrder !== "") {
-    updateData.sortOrder = Number(payload.sortOrder) || 0;
+    const order = Number(payload.sortOrder);
+    if (!Number.isInteger(order)) {
+      const err = new Error("sortOrder must be an integer");
+      err.statusCode = 400;
+      throw err;
+    }
+    updateData.sortOrder = order;
   }
 
   if (payload.isActive !== undefined) {
@@ -121,8 +175,7 @@ export async function updateFaq(id, payload = {}) {
 }
 
 export async function deleteFaq(id) {
-  const faqId = parseFaqId(id);
-
+  const faqId = parseId(id);
   const existing = await faqRepository.findFaqById(faqId, { onlyActive: false });
   if (!existing) {
     const err = new Error("FAQ not found");
@@ -134,15 +187,25 @@ export async function deleteFaq(id) {
   return { id: faqId };
 }
 
-// Public website method (without token, only active FAQs)
 export async function getPublicFaqs(query = {}) {
   return faqRepository.findAllFaqs({
     page: query.page,
     limit: query.limit,
     search: query.search,
-    category: query.category,
+    categoryId: query.categoryId,
     onlyActive: true,
   });
+}
+
+export async function getPublicFaqById(id) {
+  const faqId = parseId(id);
+  const faq = await faqRepository.findFaqById(faqId, { onlyActive: true });
+  if (!faq) {
+    const err = new Error("FAQ not found");
+    err.statusCode = 404;
+    throw err;
+  }
+  return faq;
 }
 
 export const faqService = {
@@ -152,4 +215,5 @@ export const faqService = {
   updateFaq,
   deleteFaq,
   getPublicFaqs,
+  getPublicFaqById,
 };

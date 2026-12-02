@@ -219,7 +219,7 @@ exports.Prisma.FaqScalarFieldEnum = {
   id: 'id',
   question: 'question',
   answer: 'answer',
-  category: 'category',
+  categoryId: 'categoryId',
   sortOrder: 'sortOrder',
   isActive: 'isActive',
   createdAt: 'createdAt',
@@ -251,6 +251,42 @@ exports.Prisma.BannerScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.SubscriptionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  planId: 'planId',
+  status: 'status',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  cancelledAt: 'cancelledAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.GalleryScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  description: 'description',
+  categoryId: 'categoryId',
+  imageUrl: 'imageUrl',
+  publicId: 'publicId',
+  sortOrder: 'sortOrder',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CategoryScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  slug: 'slug',
+  description: 'description',
+  type: 'type',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.PlanScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -263,18 +299,6 @@ exports.Prisma.PlanScalarFieldEnum = {
   features: 'features',
   isPopular: 'isPopular',
   isActive: 'isActive',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-};
-
-exports.Prisma.SubscriptionScalarFieldEnum = {
-  id: 'id',
-  userId: 'userId',
-  planId: 'planId',
-  status: 'status',
-  startsAt: 'startsAt',
-  endsAt: 'endsAt',
-  cancelledAt: 'cancelledAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -336,18 +360,18 @@ exports.BlogStatus = exports.$Enums.BlogStatus = {
   PUBLISHED: 'PUBLISHED'
 };
 
-exports.BillingCycle = exports.$Enums.BillingCycle = {
-  MONTHLY: 'MONTHLY',
-  QUARTERLY: 'QUARTERLY',
-  YEARLY: 'YEARLY',
-  LIFETIME: 'LIFETIME'
-};
-
 exports.SubscriptionStatus = exports.$Enums.SubscriptionStatus = {
   PENDING: 'PENDING',
   ACTIVE: 'ACTIVE',
   EXPIRED: 'EXPIRED',
   CANCELLED: 'CANCELLED'
+};
+
+exports.BillingCycle = exports.$Enums.BillingCycle = {
+  MONTHLY: 'MONTHLY',
+  QUARTERLY: 'QUARTERLY',
+  YEARLY: 'YEARLY',
+  LIFETIME: 'LIFETIME'
 };
 
 exports.Prisma.ModelName = {
@@ -362,8 +386,10 @@ exports.Prisma.ModelName = {
   Faq: 'Faq',
   Setting: 'Setting',
   Banner: 'Banner',
-  Plan: 'Plan',
-  Subscription: 'Subscription'
+  Subscription: 'Subscription',
+  Gallery: 'Gallery',
+  Category: 'Category',
+  Plan: 'Plan'
 };
 
 /**

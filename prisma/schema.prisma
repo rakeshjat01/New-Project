@@ -152,14 +152,20 @@ model Founder {
 }
 
 model Faq {
-  id        Int      @id @default(autoincrement())
-  question  String
-  answer    String
-  category  String?
-  sortOrder Int      @default(0)
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id         Int      @id @default(autoincrement())
+  question   String
+  answer     String
+  categoryId Int?
+  sortOrder  Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([categoryId])
+  @@index([isActive, sortOrder])
+  @@map("faqs")
 }
 
 model Setting {
@@ -205,26 +211,6 @@ enum SubscriptionStatus {
   CANCELLED
 }
 
-model Plan {
-  id           Int          @id @default(autoincrement())
-  name         String
-  slug         String       @unique
-  description  String?
-  price        Float        @default(0)
-  currency     String       @default("INR")
-  billingCycle BillingCycle @default(MONTHLY)
-  durationDays Int          @default(30)
-  features     Json?
-  isPopular    Boolean      @default(false)
-  isActive     Boolean      @default(true)
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
-
-  subscriptions Subscription[]
-
-  @@map("plans")
-}
-
 model Subscription {
   id          Int                @id @default(autoincrement())
   userId      Int
@@ -243,4 +229,61 @@ model Subscription {
   @@index([planId])
   @@index([status, endsAt])
   @@map("subscriptions")
+}
+
+model Gallery {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  categoryId  Int?
+  imageUrl    String
+  publicId    String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([isActive, sortOrder])
+  @@index([categoryId])
+  @@map("galleries")
+}
+
+model Category {
+  id          Int      @id @default(autoincrement())
+  name        String
+  slug        String   @unique
+  description String?
+  type        String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  galleries Gallery[]
+  faqs      Faq[]
+
+  @@index([isActive])
+  @@index([type])
+  @@map("categories")
+}
+
+model Plan {
+  id           Int          @id @default(autoincrement())
+  name         String
+  slug         String       @unique
+  description  String?
+  price        Float        @default(0)
+  currency     String       @default("INR")
+  billingCycle BillingCycle @default(MONTHLY)
+  durationDays Int          @default(30)
+  features     Json?
+  isPopular    Boolean      @default(false)
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  subscriptions Subscription[]
+
+  @@map("plans")
 }

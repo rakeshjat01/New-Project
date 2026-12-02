@@ -9,6 +9,8 @@ import { bannerService } from "./banner-service.js";
 import * as EmailService from "./email-service.js";
 import { planService } from "./plan-service.js";
 import { subscriptionService } from "./subscription-service.js";
+import { galleryService } from "./gallery-service.js";
+import { categoryService } from "./category-service.js";
 
 const BlogService = blogService;
 
@@ -25,4 +27,6 @@ export {
   EmailService,
   planService,
   subscriptionService,
+  galleryService,
+  categoryService
 };

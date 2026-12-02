@@ -11,8 +11,9 @@ import { bannerController } from "./banner-controller.js";
 import { leadController } from "./lead-controller.js";
 const LeadController = leadController;
 import { planController } from "./plan-controller.js";
-import { subscriptionController } from "./subscription-controller.js";
- 
+import { subscriptionController } from "./subscription-controller.js"; 
+import { galleryController } from "./gallery-controller.js";
+import { categoryController } from "./category-controller.js";
 
 export {
   AdminController,
@@ -26,4 +27,6 @@ export {
   bannerController,
   planController,
   subscriptionController,
+  galleryController,
+  categoryController
 };
