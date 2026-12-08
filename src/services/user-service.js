@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 import { prisma } from "../config/prisma.js";
 import { userRepository } from "../repositories/index.js";
 import { uploadService } from "./upload-service.js";
-import { MailerUtil } from "../utils/index.js";
+// import { enqueueEmail } from "../queues/index.js";
 
 const SALT_ROUNDS = 10;
 const OTP_EXPIRY_MINUTES = 10;
@@ -66,7 +66,12 @@ export const userService = {
       },
     });
 
-    await MailerUtil.sendRegistrationOtpEmail(normalizedEmail, otp, cleanName);
+    await enqueueEmail({
+      type: "REGISTER_OTP",
+      to: normalizedEmail,
+      otp,
+      name: cleanName,
+    });
 
     return {
       email: normalizedEmail,
@@ -180,7 +185,7 @@ export const userService = {
     const token = jwt.sign(
       { userId: user.id, email: user.email },
       process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN || "7d" }
+      { expiresIn: process.env.JWT_EXPIRES_IN || "7d" },
     );
 
     return { user, token };
@@ -209,7 +214,7 @@ export const userService = {
 
     const isPasswordValid = await bcrypt.compare(
       String(password),
-      user.password
+      user.password,
     );
     if (!isPasswordValid) {
       const err = new Error("Invalid email or password");
@@ -220,7 +225,7 @@ export const userService = {
     const token = jwt.sign(
       { userId: user.id, email: user.email },
       process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN || "7d" }
+      { expiresIn: process.env.JWT_EXPIRES_IN || "7d" },
     );
 
     return {
@@ -297,11 +302,12 @@ export const userService = {
       },
     });
 
-    await MailerUtil.sendPasswordUpdateOtpEmail(
-      normalizedEmail,
+    await enqueueEmail({
+      type: "PASSWORD_UPDATE_OTP",
+      to: normalizedEmail,
       otp,
-      currentUser.name
-    );
+      name: currentUser.name,
+    });
 
     return {
       email: normalizedEmail,
@@ -311,7 +317,7 @@ export const userService = {
 
   async updatePasswordWithOtp(
     id,
-    { otp, newPassword, password, currentPassword } = {}
+    { otp, newPassword, password, currentPassword } = {},
   ) {
     const userId = Number(id);
     if (!Number.isInteger(userId) || userId <= 0) {
@@ -345,7 +351,7 @@ export const userService = {
     if (currentPassword !== undefined) {
       const isCurrentValid = await bcrypt.compare(
         String(currentPassword),
-        currentUser.password
+        currentUser.password,
       );
       if (!isCurrentValid) {
         const err = new Error("Current password is incorrect");
@@ -503,7 +509,7 @@ export const userService = {
 
     if (!file) {
       const err = new Error(
-        "Profile picture file is required (field name: avatar)"
+        "Profile picture file is required (field name: avatar)",
       );
       err.statusCode = 400;
       throw err;
@@ -518,7 +524,7 @@ export const userService = {
 
     const uploaded = await uploadService.uploadImageBuffer(
       file.buffer,
-      "project2/avatars"
+      "project2/avatars",
     );
 
     const updatedUser = await userRepository.updateUser(userId, {

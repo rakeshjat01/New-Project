@@ -10,6 +10,16 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+export async function sendMail({ to, subject, html, text }) {
+  return transporter.sendMail({
+    from: process.env.SMTP_FROM || process.env.SMTP_USER,
+    to,
+    subject,
+    text,
+    html,
+  });
+}
+
 export async function sendRegistrationOtpEmail(toEmail, otp, name = "") {
   const greeting = name ? `Hi ${name},` : "Hi,";
 
@@ -26,7 +36,7 @@ export async function sendRegistrationOtpEmail(toEmail, otp, name = "") {
   });
 }
 
- export async function sendPasswordUpdateOtpEmail(toEmail, otp, name = "") {
+export async function sendPasswordUpdateOtpEmail(toEmail, otp, name = "") {
   const greeting = name ? `Hi ${name},` : "Hi,";
 
   await transporter.sendMail({
@@ -41,3 +51,9 @@ export async function sendRegistrationOtpEmail(toEmail, otp, name = "") {
     `,
   });
 }
+
+export const MailerUtil = {
+  sendMail,
+  sendRegistrationOtpEmail,
+  sendPasswordUpdateOtpEmail,
+};
